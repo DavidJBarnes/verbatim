@@ -182,6 +182,10 @@ def create_app() -> FastAPI:
         except WebSocketDisconnect:
             await hub.disconnect(ws)
 
+    clips_dir = Path(settings.clips_dir)
+    if clips_dir.is_dir():  # pragma: no cover - only when clips exist on disk
+        app.mount("/clips", StaticFiles(directory=str(clips_dir)), name="clips")
+
     if FRONTEND_DIST.is_dir():  # pragma: no cover - only when a build is present
         app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
 

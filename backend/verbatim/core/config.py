@@ -183,6 +183,9 @@ class Settings(BaseSettings):
     transcript_chunk_retention_hours: int = Field(
         default=48, description="Retention for rolling transcript_chunks rows."
     )
+    clips_dir: str = Field(
+        default="clips", description="Directory where evidence WAV clips are written/served."
+    )
     log_level: str = Field(default="INFO", description="Root log level for all services.")
     log_json: bool = Field(
         default=True, description="Emit structured JSON logs when true, else console text."
