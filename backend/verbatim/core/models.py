@@ -35,6 +35,10 @@ from verbatim.core.db import Base
 # Portable JSON: native JSONB on Postgres, plain JSON elsewhere (SQLite in tests).
 JSONB_ = JSON().with_variant(JSONB(), "postgresql")
 
+# Portable big-int primary key: BIGINT on Postgres, INTEGER on SQLite (so the
+# in-memory test DB autoincrements it — SQLite only autoincrements INTEGER PKs).
+BigIntPk = BigInteger().with_variant(Integer, "sqlite")
+
 
 def utcnow() -> datetime:
     """Return the current timezone-aware UTC time (default for created_at)."""
@@ -165,7 +169,7 @@ class TranscriptChunk(TimestampMixin, Base):
 
     __tablename__ = "transcript_chunks"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     stream_id: Mapped[int] = mapped_column(ForeignKey("streams.id"), nullable=False)
     capture_wallclock_utc: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
@@ -185,7 +189,7 @@ class Candidate(TimestampMixin, Base):
 
     __tablename__ = "candidates"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     stream_id: Mapped[int] = mapped_column(ForeignKey("streams.id"), nullable=False)
     market_id: Mapped[int] = mapped_column(ForeignKey("markets.id"), nullable=False)
     pattern_id: Mapped[int] = mapped_column(ForeignKey("match_patterns.id"), nullable=False)
@@ -202,7 +206,7 @@ class Detection(TimestampMixin, Base):
 
     __tablename__ = "detections"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     candidate_id: Mapped[int | None] = mapped_column(ForeignKey("candidates.id"))
     stream_id: Mapped[int] = mapped_column(ForeignKey("streams.id"), nullable=False)
     market_id: Mapped[int] = mapped_column(ForeignKey("markets.id"), nullable=False)
@@ -243,7 +247,7 @@ class OrderbookSnapshot(TimestampMixin, Base):
 
     __tablename__ = "orderbook_snapshots"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     ticker: Mapped[str] = mapped_column(String(120), nullable=False)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     yes: Mapped[list | None] = mapped_column(JSONB_)  # [[price, size], ...]
@@ -258,7 +262,7 @@ class OrderbookDelta(TimestampMixin, Base):
 
     __tablename__ = "orderbook_deltas"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     ticker: Mapped[str] = mapped_column(String(120), nullable=False)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     side: Mapped[str] = mapped_column(String(4), nullable=False)  # "yes" | "no"
@@ -274,7 +278,7 @@ class Alert(TimestampMixin, Base):
 
     __tablename__ = "alerts"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     kind: Mapped[AlertKind] = mapped_column(SAEnum(AlertKind, name="alert_kind"), nullable=False)
     detection_id: Mapped[int | None] = mapped_column(ForeignKey("detections.id"))
     priority: Mapped[str] = mapped_column(String(20), default="default", nullable=False)
@@ -292,7 +296,7 @@ class ServiceHeartbeat(TimestampMixin, Base):
 
     __tablename__ = "service_heartbeats"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPk, primary_key=True)
     service: Mapped[str] = mapped_column(String(60), nullable=False)
     stream_id: Mapped[int | None] = mapped_column(ForeignKey("streams.id"))
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
