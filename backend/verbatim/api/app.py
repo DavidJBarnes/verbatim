@@ -29,7 +29,7 @@ from verbatim.api.schemas import (
     SetPatternIn,
     StreamOut,
 )
-from verbatim.core.config import settings, missing_capabilities
+from verbatim.core.config import missing_capabilities, settings
 from verbatim.core.db import get_session
 from verbatim.core.logging import get_logger
 from verbatim.core.models import (

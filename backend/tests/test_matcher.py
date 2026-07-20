@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,7 +12,7 @@ from verbatim.matcher.scanner import PatternRef, scan, score_variant, token_span
 from verbatim.stt.latency import LatencyTrace
 from verbatim.stt.transcript import RollingTranscript, Word
 
-BASE = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
 
 
 def _patterns():

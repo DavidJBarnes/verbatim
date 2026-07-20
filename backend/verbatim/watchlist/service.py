@@ -14,7 +14,7 @@ here (:func:`add_manual_pattern`, :func:`set_pattern_active`).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -161,7 +161,7 @@ async def disarm_passed_deadlines(
     session: AsyncSession, now: datetime | None = None
 ) -> int:
     """Disarm every armed market whose deadline has passed. Returns count."""
-    now = now or datetime.now(tz=timezone.utc)
+    now = now or datetime.now(tz=UTC)
     rows = (
         await session.execute(select(Market).where(Market.armed.is_(True)))
     ).scalars().all()

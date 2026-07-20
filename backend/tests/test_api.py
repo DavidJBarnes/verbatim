@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from starlette.testclient import TestClient
@@ -21,7 +21,7 @@ from verbatim.core.models import (
 from verbatim.watchlist import service as watchlist_service
 from verbatim.watchlist.parser import AnthropicRulesParser, ParsedRules, ParseResult
 
-BASE = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture

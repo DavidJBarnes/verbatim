@@ -17,7 +17,7 @@ snapshots and deltas.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,7 +38,7 @@ def _aware(ts: datetime) -> datetime:
     Postgres ``timestamptz`` round-trips as aware; SQLite (used in tests) drops
     the zone, so we re-attach UTC to keep comparisons total.
     """
-    return ts if ts.tzinfo is not None else ts.replace(tzinfo=timezone.utc)
+    return ts if ts.tzinfo is not None else ts.replace(tzinfo=UTC)
 
 
 @dataclass
@@ -90,7 +90,9 @@ def compute_reaction(
     return ReactionResult(baseline_mid=baseline, reaction_ts=reaction_ts, edge_seconds=edge)
 
 
-async def build_mid_series(session: AsyncSession, ticker: str, lo: datetime, hi: datetime) -> MidSeries:
+async def build_mid_series(
+    session: AsyncSession, ticker: str, lo: datetime, hi: datetime
+) -> MidSeries:
     """Replay stored snapshots+deltas for ``ticker`` into a mid-price series.
 
     Seeds the book from the last snapshot at/before ``lo`` (if any), then applies

@@ -20,7 +20,7 @@ import numpy as np
 
 from verbatim.core.config import settings
 from verbatim.core.logging import get_logger
-from verbatim.stt.engine import STTEngine, SpeakerSegment
+from verbatim.stt.engine import SpeakerSegment, STTEngine
 from verbatim.stt.transcript import Word
 from verbatim.stt.vram import (
     ModelVram,

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 
@@ -106,7 +106,7 @@ class STTEngine:
 
     def _now(self) -> datetime:
         """Return the current UTC time (indirection point for tests)."""
-        return datetime.now(tz=timezone.utc)
+        return datetime.now(tz=UTC)
 
     def transcript_for(self, stream_id: int) -> RollingTranscript:
         """Return (creating if needed) the rolling transcript for a stream."""

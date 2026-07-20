@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from verbatim.watchlist.parser import AnthropicRulesParser
 from verbatim.core.models import ParseStatus
+from verbatim.watchlist.parser import AnthropicRulesParser
 
 
 class FakeAnthropic:

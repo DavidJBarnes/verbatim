@@ -1,0 +1,62 @@
+# Verbatim stack: postgres, ntfy, the GPU backend (ingest+stt+matcher+api),
+# and the frontend build served by the backend.
+#
+# The backend needs the NVIDIA container runtime for the RTX 2070. This uses the
+# modern `deploy.resources.reservations.devices` GPU reservation; ensure the
+# NVIDIA Container Toolkit is installed on the host.
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: verbatim
+      POSTGRES_PASSWORD: verbatim
+      POSTGRES_DB: verbatim
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verbatim"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    command: serve
+    environment:
+      NTFY_BASE_URL: http://localhost:8080
+    ports:
+      - "8080:80"
+    volumes:
+      - ntfydata:/var/cache/ntfy
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://verbatim:verbatim@postgres:5432/verbatim
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./clips:/app/clips
+      # Mount your Kalshi key read-only; path must match KALSHI_PRIVATE_KEY_PATH.
+      - ${KALSHI_PRIVATE_KEY_PATH:-/dev/null}:/run/secrets/kalshi_private_key.pem:ro
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  pgdata:
+  ntfydata:

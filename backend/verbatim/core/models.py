@@ -8,7 +8,7 @@ detection) so the console can render an audit trail from a single row.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 from sqlalchemy import (
@@ -42,7 +42,7 @@ BigIntPk = BigInteger().with_variant(Integer, "sqlite")
 
 def utcnow() -> datetime:
     """Return the current timezone-aware UTC time (default for created_at)."""
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 class ParseStatus(str, Enum):

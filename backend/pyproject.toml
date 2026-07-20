@@ -91,3 +91,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]
+# B008: FastAPI's `Depends(...)` in argument defaults is the intended idiom.
+# UP042: `(str, Enum)` is deliberate for stable SQLAlchemy enum value storage.
+ignore = ["B008", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests favor readable inline fixtures over strict line length.
+"tests/*" = ["E501"]

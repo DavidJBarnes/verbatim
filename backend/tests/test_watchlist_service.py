@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -64,7 +63,7 @@ async def test_ingest_market_creates_and_expands_patterns(session):
     parsed = ParsedRules(
         phrases=["drill baby drill", "buy America"],
         speaker="President",
-        deadline_utc=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        deadline_utc=datetime(2026, 12, 31, tzinfo=UTC),
     )
     parser = StubParser(ParseResult(ParseStatus.PARSED, parsed))
     raw = {"ticker": "PREZ-DRILL", "title": "Will he say drill?", "rules_primary": "..."}
@@ -118,9 +117,9 @@ async def test_ingest_needs_review_no_patterns(session):
 async def test_disarm_passed_deadlines(session):
     """Armed markets past deadline are disarmed; future ones stay armed."""
     past = Market(ticker="P", title="t", raw_rules="r", armed=True,
-                  deadline_utc=datetime.now(tz=timezone.utc) - timedelta(hours=1))
+                  deadline_utc=datetime.now(tz=UTC) - timedelta(hours=1))
     future = Market(ticker="F", title="t", raw_rules="r", armed=True,
-                    deadline_utc=datetime.now(tz=timezone.utc) + timedelta(hours=1))
+                    deadline_utc=datetime.now(tz=UTC) + timedelta(hours=1))
     session.add_all([past, future])
     await session.flush()
     n = await service.disarm_passed_deadlines(session)

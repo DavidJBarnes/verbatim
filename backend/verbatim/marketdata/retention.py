@@ -8,7 +8,7 @@ forever. Snapshots are always retained (they are sparse and cheap).
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import and_, delete, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,7 +26,7 @@ async def prune_deltas(session: AsyncSession, now: datetime | None = None) -> in
     A delta is deleted when it is older than the prune horizon AND not flagged
     high-res AND not within the detection-retention window of any detection.
     """
-    now = now or datetime.now(tz=timezone.utc)
+    now = now or datetime.now(tz=UTC)
     horizon = now - timedelta(days=settings.orderbook_prune_days)
     window = timedelta(minutes=settings.detection_retention_minutes)
 

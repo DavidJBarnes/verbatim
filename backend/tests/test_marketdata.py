@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -18,7 +18,7 @@ from verbatim.marketdata import reaction, retention
 from verbatim.marketdata.book import OrderBook
 from verbatim.marketdata.logger import OrderbookLogger
 
-BASE = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
 
 
 # --------------------------------------------------------------------- OrderBook

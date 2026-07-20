@@ -13,7 +13,7 @@ by feeding message dicts directly — no live socket required.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select, update
@@ -39,7 +39,7 @@ class OrderbookLogger:
 
     def _now(self) -> datetime:
         """Return the current UTC time (indirection point for tests)."""
-        return datetime.now(tz=timezone.utc)
+        return datetime.now(tz=UTC)
 
     def book_for(self, ticker: str) -> OrderBook:
         """Return (creating if needed) the live book for a ticker."""

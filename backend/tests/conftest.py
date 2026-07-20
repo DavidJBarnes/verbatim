@@ -13,8 +13,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from verbatim.core.db import Base
 from verbatim.core import models  # noqa: F401  (register models on metadata)
+from verbatim.core.db import Base
 
 
 @pytest_asyncio.fixture

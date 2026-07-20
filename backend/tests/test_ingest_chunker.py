@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 import pytest
@@ -20,7 +20,7 @@ def energy_gate(frame: np.ndarray) -> bool:
     return bool(np.abs(frame).mean() > 100)
 
 
-BASE = datetime(2026, 7, 20, 12, 0, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, 0, tzinfo=UTC)
 
 
 def make_chunker(is_speech, chunk_s=1.0, overlap_s=0.25, sr=100):

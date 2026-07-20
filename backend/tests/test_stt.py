@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
 
 from verbatim.ingest.chunker import AudioChunk
-from verbatim.stt.engine import STTEngine, SpeakerSegment
+from verbatim.stt.engine import SpeakerSegment, STTEngine
 from verbatim.stt.latency import LatencyTrace
 from verbatim.stt.transcript import RollingTranscript, Word
 from verbatim.stt.vram import (
@@ -18,7 +18,7 @@ from verbatim.stt.vram import (
     assert_models_fit,
 )
 
-BASE = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
 
 
 # ------------------------------------------------------------------- VRAM budget

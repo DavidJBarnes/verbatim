@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import wave
+from datetime import UTC, datetime
 
 import httpx
 import numpy as np
@@ -15,9 +16,7 @@ from verbatim.alerts.ntfy import NtfyClient
 from verbatim.core.models import Alert, AlertKind, Detection, DetectionState
 from verbatim.ingest.ringbuffer import RingBuffer
 
-from datetime import datetime, timezone
-
-BASE = datetime(2026, 7, 20, 12, 0, tzinfo=timezone.utc)
+BASE = datetime(2026, 7, 20, 12, 0, tzinfo=UTC)
 
 
 # ------------------------------------------------------------------------- clip

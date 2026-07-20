@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
@@ -50,7 +50,9 @@ class ScheduledEvent:
     stream_hint: str | None = None
 
 
-def parse_schedule_html(html: str, default_speaker: str | None = "President") -> list[ScheduledEvent]:
+def parse_schedule_html(
+    html: str, default_speaker: str | None = "President"
+) -> list[ScheduledEvent]:
     """Parse schedule entries from HTML.
 
     Best-effort: looks for list items each containing a ``<time datetime=...>``
@@ -68,11 +70,15 @@ def parse_schedule_html(html: str, default_speaker: str | None = "President") ->
         except (ValueError, TypeError):
             continue
         if start.tzinfo is None:
-            start = start.replace(tzinfo=timezone.utc)
-        start = start.astimezone(timezone.utc)
+            start = start.replace(tzinfo=UTC)
+        start = start.astimezone(UTC)
         end_attr = item.get("data-end")
         try:
-            end = dateparser.isoparse(end_attr).astimezone(timezone.utc) if end_attr else start + timedelta(hours=1)
+            end = (
+                dateparser.isoparse(end_attr).astimezone(UTC)
+                if end_attr
+                else start + timedelta(hours=1)
+            )
         except (ValueError, TypeError):
             end = start + timedelta(hours=1)
         title = item.get_text(" ", strip=True)

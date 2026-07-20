@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 
@@ -91,7 +91,7 @@ class IngestPipeline:
 
     def _now(self) -> datetime:
         """Return the current UTC time (indirection point for tests)."""
-        return datetime.now(tz=timezone.utc)
+        return datetime.now(tz=UTC)
 
     async def _sleep(self, seconds: float) -> None:
         """Sleep between restart attempts (indirection point for tests)."""

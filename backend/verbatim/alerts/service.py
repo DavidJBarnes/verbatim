@@ -12,20 +12,20 @@ when ntfy is unconfigured the alert is recorded as not-sent (degraded mode).
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from verbatim.alerts.ntfy import NtfyClient
 from verbatim.core.logging import get_logger
 from verbatim.core.models import Alert, AlertKind, Detection
-from verbatim.alerts.ntfy import NtfyClient
 
 log = get_logger("verbatim.alerts")
 
 
 def _now() -> datetime:
     """Return the current UTC time (module-level indirection for tests)."""
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 def build_detection_body(
@@ -65,7 +65,9 @@ async def send_detection_alert(
     """
     title = f"{market_title}: {phrase}"
     body = build_detection_body(transcript_snippet, yes_bid, yes_ask, seconds_to_deadline)
-    click_url = f"{console_base_url.rstrip('/')}/detections/{detection.id}" if console_base_url else None
+    click_url = (
+        f"{console_base_url.rstrip('/')}/detections/{detection.id}" if console_base_url else None
+    )
 
     sent_ok = False
     latency_ms: float | None = None

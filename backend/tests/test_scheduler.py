@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import select
@@ -33,15 +33,15 @@ def test_parse_schedule_html():
     events = calendar.parse_schedule_html(SCHEDULE_HTML)
     assert len(events) == 3
     first = events[0]
-    assert first.start_utc == datetime(2026, 7, 20, 14, 0, tzinfo=timezone.utc)
-    assert first.end_utc == datetime(2026, 7, 20, 15, 0, tzinfo=timezone.utc)
+    assert first.start_utc == datetime(2026, 7, 20, 14, 0, tzinfo=UTC)
+    assert first.end_utc == datetime(2026, 7, 20, 15, 0, tzinfo=UTC)
     assert first.speaker == "President"
     assert first.stream_hint == "https://youtu.be/live1"
     # second event has an invalid data-end -> default +1h
-    assert events[1].end_utc == datetime(2026, 7, 20, 19, 0, tzinfo=timezone.utc)
+    assert events[1].end_utc == datetime(2026, 7, 20, 19, 0, tzinfo=UTC)
     assert events[1].speaker == "President"
     # third event's time is naive -> coerced to UTC
-    assert events[2].start_utc == datetime(2026, 7, 20, 22, 0, tzinfo=timezone.utc)
+    assert events[2].start_utc == datetime(2026, 7, 20, 22, 0, tzinfo=UTC)
 
 
 @pytest.mark.asyncio
@@ -91,8 +91,8 @@ async def test_create_listening_window_manual(session):
     """Manual windows are marked source=manual."""
     w = await calendar.create_listening_window(
         session,
-        datetime(2026, 7, 20, 20, 0, tzinfo=timezone.utc),
-        datetime(2026, 7, 20, 21, 0, tzinfo=timezone.utc),
+        datetime(2026, 7, 20, 20, 0, tzinfo=UTC),
+        datetime(2026, 7, 20, 21, 0, tzinfo=UTC),
         speaker="VP",
     )
     assert w.source == "manual"
