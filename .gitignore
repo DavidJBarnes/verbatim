@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Env / secrets
+.env
+*.pem
+cookies.txt
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Local artifacts
+*.db
+_almtest.db
+clips/
