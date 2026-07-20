@@ -313,7 +313,8 @@ class KalshiWebSocket:
         self._running = True
         backoff = settings.kalshi_ws_reconnect_base_s
         attempts = 0
-        while self._running:
+        # Exits are explicit breaks (stop requested / max reconnects reached).
+        while True:
             try:
                 async with self._connector()(self.url, extra_headers=self._auth_headers()) as ws:
                     self._ws = ws

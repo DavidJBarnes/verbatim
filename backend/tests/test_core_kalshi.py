@@ -126,6 +126,7 @@ async def test_client_get_market_and_orderbook_and_events(rsa_key):
     await c.get_market("MKT-1")
     await c.get_orderbook("MKT-1")
     await c.get_events(cursor="abc")
+    await c.get_events()  # no cursor -> falsy-cursor branch
     await c.get_markets(cursor="next")
     await c.aclose()
     assert "/trade-api/v2/markets/MKT-1" in seen

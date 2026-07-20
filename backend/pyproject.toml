@@ -65,6 +65,9 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.coverage.run]
 branch = true
 source = ["verbatim"]
+# async endpoints cross greenlet (SQLAlchemy asyncio) and thread (TestClient
+# portal) boundaries; trace across both so coverage reflects real execution.
+concurrency = ["thread", "greenlet"]
 omit = [
     "verbatim/__main__.py",
     # GPU-bound real inference wrappers: plumbing is tested with mocks; the
