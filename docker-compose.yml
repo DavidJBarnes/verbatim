@@ -1,27 +1,23 @@
-# Verbatim stack: postgres, ntfy, the GPU backend (ingest+stt+matcher+api),
-# and the frontend build served by the backend.
+# Verbatim GPU worker.
 #
-# The backend needs the NVIDIA container runtime for the RTX 2070. This uses the
-# modern `deploy.resources.reservations.devices` GPU reservation; ensure the
-# NVIDIA Container Toolkit is installed on the host.
+# ARCHITECTURE CHANGE: DeepOdds now owns the UI, the API and the database
+# (a `verbatim` database on its RDS instance). This box does GPU work only.
+#
+# Dropped from this file, deliberately:
+#   * postgres  — RDS is the system of record, and it is not publicly reachable,
+#                 so the worker never touches a database at all. It pulls work
+#                 and pushes results over authenticated HTTPS.
+#   * backend   — the API and console live in DeepOdds, behind its JWT. The
+#                 standalone API had zero auth on arm/disarm, which can point
+#                 yt-dlp at an arbitrary URL on this box.
+#
+# The worker holds NO database credentials, NO AWS credentials and NO Kalshi key.
+# Its entire configuration is: where DeepOdds is, and one service token.
+#
+# Requires the NVIDIA Container Toolkit for the RTX 2070 (8GB). Models occupy
+# ~5-6GB against a hard VRAM_CEILING_GB of 7.2 — keep ollama off this card.
 
 services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: verbatim
-      POSTGRES_PASSWORD: verbatim
-      POSTGRES_DB: verbatim
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U verbatim"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    ports:
-      - "5432:5432"
-
   ntfy:
     image: binwiederhier/ntfy:latest
     command: serve
@@ -31,23 +27,26 @@ services:
       - "8080:80"
     volumes:
       - ntfydata:/var/cache/ntfy
+    restart: unless-stopped
 
-  backend:
+  worker:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    command: python -m verbatim.worker_service.main
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://verbatim:verbatim@postgres:5432/verbatim
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
+      # The only two settings that matter. Both must be set; the worker exits
+      # with a pointed message rather than starting half-configured.
+      DEEPODDS_API_BASE: ${DEEPODDS_API_BASE:-https://deepodds.davidjbarnes.com}
+      VERBATIM_WORKER_TOKEN: ${VERBATIM_WORKER_TOKEN:?set VERBATIM_WORKER_TOKEN}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-5}
     volumes:
-      - ./clips:/app/clips
-      # Mount your Kalshi key read-only; path must match KALSHI_PRIVATE_KEY_PATH.
-      - ${KALSHI_PRIVATE_KEY_PATH:-/dev/null}:/run/secrets/kalshi_private_key.pem:ro
+      # Model weights survive a rebuild — a cold start re-pulls several GB of
+      # whisper + pyannote otherwise.
+      - hfcache:/root/.cache/huggingface
+      - torchcache:/root/.cache/torch
+    restart: unless-stopped
     runtime: nvidia
     deploy:
       resources:
@@ -58,5 +57,6 @@ services:
               capabilities: [gpu]
 
 volumes:
-  pgdata:
   ntfydata:
+  hfcache:
+  torchcache:
