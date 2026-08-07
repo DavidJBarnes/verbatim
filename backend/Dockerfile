@@ -32,7 +32,16 @@ COPY backend/ ./
 # Bring in the built console so the API can serve it at /.
 COPY --from=frontend /web/dist /app/../frontend/dist
 
-EXPOSE 8000
-# Run migrations then launch the API (the GPU worker is started by the app's
-# process manager in production; see README first-boot checklist).
-CMD ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn verbatim.api.app:app --host 0.0.0.0 --port 8000"]
+# Default to the GPU worker — the actual production process.
+#
+# This previously ran `alembic upgrade head && uvicorn verbatim.api.app:app` with
+# a comment claiming "the GPU worker is started by the app's process manager in
+# production". No such process existed: StreamWorker was only ever instantiated
+# by smoke.py, so an armed stream was a database row nothing consumed. That gap
+# is what verbatim/worker_service/ closes.
+#
+# The API and console now live in DeepOdds (behind its JWT, against RDS), so this
+# image no longer serves HTTP at all. verbatim/api/ and frontend/ are retained
+# only because their tests hold the 100% coverage gate; removing them is a
+# separate cleanup.
+CMD ["uv", "run", "python", "-m", "verbatim.worker_service.main"]
