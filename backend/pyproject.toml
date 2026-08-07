@@ -36,6 +36,25 @@ gpu = [
     "silero-vad==5.1",
     "torch==2.3.1",
     "soundfile>=0.12",
+
+    # --- transitive pins, all found by actually loading the models -------------
+    # The direct deps above were pinned; their CUDA-linked and API-unstable
+    # transitives were not, so resolution drifted years ahead of them. Every one
+    # of these was a hard failure on first real load.
+    #
+    # ctranslate2: faster-whisper 1.0.3 allows <5, and 4.8.1 is built against
+    # CUDA 13 -> "libcudart.so.13: cannot open shared object file" against this
+    # CUDA 12.4 base. 4.6.0 is CUDA 12 + cuDNN 9, matching the README contract.
+    "ctranslate2==4.6.0",
+    # torchaudio must match torch exactly. Unpinned it resolved to 2.11.0 — five
+    # majors ahead of torch 2.3.1, and also a CUDA 13 build.
+    "torchaudio==2.3.1",
+    # pyannote.audio 3.3.1 calls hf_hub_download(use_auth_token=...), removed in
+    # huggingface_hub 1.0. Unpinned it resolved to 1.24.0 -> TypeError.
+    "huggingface-hub==0.24.6",
+    # pyannote.audio imports matplotlib at module scope (tasks/segmentation/
+    # mixins.py) but does not reliably pull it in -> ModuleNotFoundError.
+    "matplotlib>=3.8",
 ]
 
 [dependency-groups]
