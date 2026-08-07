@@ -33,7 +33,10 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    command: python -m verbatim.worker_service.main
+    # No `command:` override — the Dockerfile CMD is `uv run python -m
+    # verbatim.worker_service.main`. Overriding it with a bare `python` fails with
+    # exit 127: uv manages a standalone interpreter inside .venv, so `python` is
+    # not on PATH outside `uv run`.
     env_file: .env
     environment:
       # The only two settings that matter. Both must be set; the worker exits
