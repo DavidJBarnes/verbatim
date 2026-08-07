@@ -1,38 +1,41 @@
-# Verbatim backend image.
+# Verbatim GPU worker image.
 #
-# Stage 1 builds the frontend; stage 2 is a CUDA 12 + cuDNN 9 runtime (required
-# by CTranslate2 / faster-whisper — see README for the cuDNN sensitivity note),
-# with Python 3.12 and the backend installed via uv.
+# CUDA 12 + cuDNN 9 runtime — CTranslate2 (which backs faster-whisper) is
+# sensitive to the cuDNN MAJOR version and fails against cuDNN 8 with cryptic
+# libcudnn errors. Do not change this base without re-reading the README note.
+#
+# There is no frontend stage and no HTTP server: the console and API now live in
+# DeepOdds, behind its JWT and against RDS. This image runs one process, the GPU
+# worker, which pulls work and pushes results over authenticated HTTPS.
 
-# ---- frontend build ---------------------------------------------------------
-FROM node:20-slim AS frontend
-WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm install
-COPY frontend/ ./
-RUN npm run build   # -> /web/dist
-
-# ---- backend runtime --------------------------------------------------------
 FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
+
+# ffmpeg is spawned by ingest; curl/ca-certificates for uv's Python download.
+#
+# NOTE: python3.12 is deliberately NOT installed from apt. This base is Ubuntu
+# 22.04 (jammy), which ships Python 3.10 only — the previous `apt-get install
+# python3.12` could never have succeeded, and the image had in fact never built.
+# uv fetches a standalone 3.12 instead, which keeps the verified cuDNN 9 base and
+# avoids pulling in the deadsnakes PPA.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-venv python3-pip ffmpeg curl ca-certificates \
+        ffmpeg curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# uv for dependency management.
+# uv for dependency + interpreter management.
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+ENV UV_PYTHON=3.12 UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_LINK_MODE=copy
+RUN uv python install 3.12
 
 WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock* ./
-# Install runtime + GPU extras (torch/faster-whisper/pyannote/silero-vad).
+# Runtime + GPU extras: torch, faster-whisper, pyannote, silero-vad, yt-dlp.
 RUN uv sync --extra gpu --no-dev
 
 COPY backend/ ./
-# Bring in the built console so the API can serve it at /.
-COPY --from=frontend /web/dist /app/../frontend/dist
 
-# Default to the GPU worker — the actual production process.
+# The GPU worker — the actual production process.
 #
 # This previously ran `alembic upgrade head && uvicorn verbatim.api.app:app` with
 # a comment claiming "the GPU worker is started by the app's process manager in
@@ -40,8 +43,6 @@ COPY --from=frontend /web/dist /app/../frontend/dist
 # by smoke.py, so an armed stream was a database row nothing consumed. That gap
 # is what verbatim/worker_service/ closes.
 #
-# The API and console now live in DeepOdds (behind its JWT, against RDS), so this
-# image no longer serves HTTP at all. verbatim/api/ and frontend/ are retained
-# only because their tests hold the 100% coverage gate; removing them is a
-# separate cleanup.
+# verbatim/api/ is retained only because its tests hold the 100% coverage gate;
+# removing it is a separate cleanup.
 CMD ["uv", "run", "python", "-m", "verbatim.worker_service.main"]
